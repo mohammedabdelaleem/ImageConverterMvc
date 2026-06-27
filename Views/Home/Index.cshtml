@@ -1,0 +1,69 @@
+@model ImageConverterMvc.Models.ConversionViewModel
+
+@{
+    ViewData["Title"] = "Image Converter";
+    var selected = Model.SelectedFormats.ToHashSet(StringComparer.OrdinalIgnoreCase);
+}
+
+<section class="converter-shell">
+    <div class="converter-panel">
+        <div class="converter-copy">
+            <p class="eyebrow">ASP.NET MVC | Services | Dependency Injection</p>
+            <h1>Convert table images into editable Word, Excel, and PDF exports.</h1>
+            <p>
+                Upload a table screenshot or scanned image. The app runs OCR, rebuilds the detected
+                rows and cells, and exports editable text instead of inserting the image.
+            </p>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(Model.ErrorMessage))
+        {
+            <div class="alert alert-danger" role="alert">@Model.ErrorMessage</div>
+        }
+
+        <form asp-action="Convert" asp-controller="Home" method="post" enctype="multipart/form-data" class="conversion-form">
+            @Html.AntiForgeryToken()
+
+            <label class="upload-box" for="image">
+                <span class="upload-title">Choose image</span>
+                <span class="upload-hint">Maximum size: 15 MB</span>
+                <input id="image" name="image" type="file" accept="image/png,image/jpeg,image/gif,image/bmp" required />
+            </label>
+
+            <fieldset class="format-grid">
+                <legend>Export formats</legend>
+
+                <label>
+                    <input type="checkbox" name="selectedFormats" value="Word" checked="@selected.Contains("Word")" />
+                    <span>Word (.docx)</span>
+                </label>
+
+                <label>
+                    <input type="checkbox" name="selectedFormats" value="Excel" checked="@selected.Contains("Excel")" />
+                    <span>Excel (.xlsx)</span>
+                </label>
+
+                <label>
+                    <input type="checkbox" name="selectedFormats" value="Pdf" checked="@selected.Contains("Pdf")" />
+                    <span>PDF (.pdf)</span>
+                </label>
+            </fieldset>
+
+            <button class="convert-button" type="submit">Convert image</button>
+        </form>
+    </div>
+
+    <aside class="architecture-panel">
+        <h2>Application Layers</h2>
+        <dl>
+            <dt>MVC Controller</dt>
+            <dd>Accepts uploads, validates user selections, and returns files.</dd>
+            <dt>OCR Service</dt>
+            <dd>Reads text positions and groups them into editable rows and cells.</dd>
+            <dt>Conversion Service</dt>
+            <dd>Coordinates inspection, OCR extraction, export services, and ZIP bundling.</dd>
+            <dt>Export Services</dt>
+            <dd>Independent Word, Excel, and PDF generators registered through DI.</dd>
+        </dl>
+    </aside>
+</section>
